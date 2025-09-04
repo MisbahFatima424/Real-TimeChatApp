@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real-Time Chat App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f5f7fa;
+    }
+
+    .chat-container {
+      width: 350px;
+      height: 500px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: #4a90e2;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .sent {
+      align-self: flex-end;
+      background: #4a90e2;
+      color: #fff;
+      border-bottom-right-radius: 0;
+    }
+
+    .received {
+      align-self: flex-start;
+      background: #e0e0e0;
+      color: #333;
+      border-bottom-left-radius: 0;
+    }
+
+    .timestamp {
+      font-size: 10px;
+      color: #666;
+      margin-top: 3px;
+      text-align: right;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #ccc;
+    }
+
+    .chat-input input {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-input button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .chat-input button:hover {
+      background: #357ABD;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">Real-Time Chat</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="chat-input">
+      <input type="text" id="messageInput" placeholder="Type a message...">
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    // Load chat history from localStorage
+    let messages = JSON.parse(localStorage.getItem("chatMessages")) || [];
+    messages.forEach(msg => addMessage(msg.text, msg.type, msg.time, false));
+
+    // Send message
+    sendBtn.addEventListener("click", sendMessage);
+    messageInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    function sendMessage() {
+      const text = messageInput.value.trim();
+      if (text === "") return;
+
+      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      addMessage(text, "sent", time, true);
+
+      messageInput.value = "";
+
+      // Bot reply
+      setTimeout(() => {
+        const botReply = getBotResponse(text); // <-- Smart reply
+        const botTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        addMessage(botReply, "received", botTime, true);
+      }, 1000);
+    }
+
+    function addMessage(text, type, time, save) {
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message", type);
+      msgDiv.innerHTML = `
+        ${text}
+        <div class="timestamp">${time}</div>
+      `;
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      if (save) {
+        messages.push({ text, type, time });
+        localStorage.setItem("chatMessages", JSON.stringify(messages));
+      }
+    }
+
+    // Chatbot logic
+    function getBotResponse(userText) {
+      userText = userText.toLowerCase();
+
+      if (userText.includes("hello") || userText.includes("hi")) {
+        return "Hello! How are you today?";
+      } else if (userText.includes("how are you")) {
+        return "I'm just a chatbot 🤖 but I'm doing great! Thanks for asking.";
+      } else if (userText.includes("your name")) {
+        return "I’m ChatBot, your friendly assistant!";
+      } else if (userText.includes("bye")) {
+        return "Goodbye! Have a wonderful day 🌸";
+      } else if (userText.includes("time")) {
+        return "The current time is " + new Date().toLocaleTimeString();
+      } else if (userText.includes("date")) {
+        return "Today's date is " + new Date().toLocaleDateString();
+      } else {
+        return "Sorry, I don’t understand that yet 😅. Can you try asking something else?";
+      }
+    }
+  </script>
+</body>
+</html>
